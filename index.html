@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Пупа Конвертирование</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
   --bg:#07070d;
   --card:rgba(20,20,32,.88);
@@ -41,12 +41,25 @@ body{
   background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; position:relative;
   display:flex; flex-direction:column; align-items:center; padding-bottom:60px;
   transition:background 1.2s ease, color .6s ease;
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+  overscroll-behavior-y:contain;
 }
 body.music-on{background:radial-gradient(circle at 30% 20%,var(--card2) 0%,var(--bg) 60%)}
 
+/* Разрешаем выделение только в полях ввода */
+input,textarea,select,audio{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+
+/* ─── Базовые кнопки и интерактив ─── */
+button,.tab,.channel-picker,.dropzone,.listen-drop,.video-drop,.channel-option,.mc-btn,.remove-file-btn,.theme-btn,.theme-toggle,.ambient-toggle,.btn,.zip-btn{
+  touch-action:manipulation;
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+
 .theme-toggle{
   position:fixed;top:18px;right:18px;z-index:210; padding:10px 14px;
-  border:1px solid var(--border); background:var(--card); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--border); background:var(--card);
   color:var(--text); border-radius:12px; cursor:pointer; font-size:.84rem; font-weight:700; font-family:inherit;
   display:flex; align-items:center; gap:8px; box-shadow:0 10px 30px rgba(0,0,0,.5); transition:.25s;
 }
@@ -56,9 +69,10 @@ body.music-on{background:radial-gradient(circle at 30% 20%,var(--card2) 0%,var(-
 
 .theme-switcher{
   position:fixed;top:64px;right:18px;z-index:200; display:flex; flex-direction:column; gap:8px;
-  background:var(--card); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  background:var(--card);
   border:1px solid var(--border); border-radius:14px; padding:10px; box-shadow:0 12px 40px rgba(0,0,0,.5);
   transition:.3s; opacity:0; visibility:hidden; transform:translateY(-8px) scale(.96);
+  content-visibility:auto;
 }
 .theme-switcher.open{opacity:1;visibility:visible;transform:none}
 .theme-title{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:center;font-weight:700;margin-bottom:2px}
@@ -103,7 +117,8 @@ body.music-on{background:radial-gradient(circle at 30% 20%,var(--card2) 0%,var(-
 @keyframes preload{0%{width:0%}60%{width:75%}100%{width:100%}}
 .pre-ring{width:44px;height:44px;border-radius:50%;border:3px solid rgba(139,92,246,.25);border-top-color:var(--accent);animation:spin 1s linear infinite}
 
-.bg-wrap{position:fixed;inset:0;z-index:-1;overflow:hidden}
+/* ─── Фон: лёгкий на слабых устройствах ─── */
+.bg-wrap{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .bg-blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:float 18s ease-in-out infinite;transition:opacity 1s ease, filter 1s ease, background 1s ease}
 body.music-on .bg-blob{opacity:.65;filter:blur(70px)}
 .blob1{width:520px;height:520px;background:var(--accent);top:-180px;left:-120px}
@@ -129,10 +144,10 @@ body.theme-newyear .bg-wrap::after{
 @keyframes festivePulse{0%,100%{opacity:.7}50%{opacity:1}}
 
 .particles{position:absolute;inset:0;overflow:hidden}
-.particle{position:absolute;bottom:-20px;width:4px;height:4px;border-radius:50%;background:rgba(139,92,246,.6);animation:rise linear infinite;opacity:0}
+.particle{position:absolute;bottom:-20px;width:4px;height:4px;border-radius:50%;background:rgba(139,92,246,.6);animation:rise linear infinite;opacity:0;will-change:transform,opacity}
 @keyframes rise{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:1}90%{opacity:.6}100%{transform:translateY(-110vh) scale(.4);opacity:0}}
 
-.season-particle{position:fixed;top:-10px;z-index:-1;pointer-events:none;animation:fall linear infinite;opacity:.8}
+.season-particle{position:fixed;top:-10px;z-index:-1;pointer-events:none;animation:fall linear infinite;opacity:.8;will-change:transform}
 @keyframes fall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(360deg)}}
 
 .falling-pin{
@@ -143,6 +158,7 @@ body.theme-newyear .bg-wrap::after{
   box-shadow:0 8px 22px rgba(0,0,0,.35);
   opacity:0;
   animation:pinFall linear forwards;
+  will-change:transform,opacity;
 }
 .falling-pin img{width:100%;height:100%;object-fit:cover;display:block}
 @keyframes pinFall{
@@ -166,11 +182,12 @@ header p{color:var(--muted);font-size:.98rem;margin-top:12px;max-width:520px;mar
 .container{width:100%;max-width:960px;margin:0 auto;padding:0 20px;display:flex;justify-content:center;animation:fadeUp .9s .15s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 .main-panel{
-  width:100%; background:var(--card); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  width:100%; background:var(--card);
   border:1px solid var(--border); border-radius:22px; padding:26px;
   box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);
   transition:border-color .3s, box-shadow .6s, background .6s;
   min-height:520px;
+  content-visibility:auto;
 }
 body.music-on .main-panel{border-color:var(--accent);box-shadow:0 20px 70px var(--glow),inset 0 1px 0 rgba(255,255,255,.05)}
 .main-panel:hover{border-color:var(--accent)}
@@ -179,7 +196,7 @@ body.music-on .main-panel{border-color:var(--accent);box-shadow:0 20px 70px var(
 .tab{
   padding:11px 16px; background:var(--card2); border:1px solid var(--border); border-radius:12px;
   cursor:pointer; font-size:.88rem;font-weight:700; display:flex;align-items:center;gap:8px;
-  transition:.25s; color:var(--muted); user-select:none; position:relative; overflow:hidden;
+  transition:.25s; color:var(--muted); position:relative; overflow:hidden;
 }
 .tab:hover{border-color:var(--accent);color:var(--text);transform:translateY(-1px)}
 .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 6px 20px var(--glow);animation:tabPulse 2.4s ease-in-out infinite}
@@ -303,7 +320,7 @@ option{background:var(--card2)}
 .channel-picker .value::after{content:'▾';color:var(--muted);font-size:.8rem}
 
 .modal-overlay{
-  position:fixed;inset:0;z-index:100; background:rgba(5,5,12,.75); backdrop-filter:blur(6px);
+  position:fixed;inset:0;z-index:100; background:rgba(5,5,12,.75);
   display:none;align-items:center;justify-content:center; padding:20px;animation:fadeIn .2s;
 }
 .modal-overlay.show{display:flex}
@@ -462,6 +479,69 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 body.theme-newyear .garland{display:block}
 .garland span{position:absolute;top:0;width:12px;height:12px;border-radius:50%;box-shadow:0 0 12px currentColor;animation:blink 1.8s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ─── Оптимизация для слабых ПК и телефонов ─── */
+body.low-perf .bg-blob,
+body.low-perf .particles,
+body.low-perf .falling-pin,
+body.low-perf .season-particle,
+body.low-perf .garland,
+body.low-perf .bg-grid{ display:none !important; }
+body.low-perf *{ animation:none !important; transition:none !important; }
+body.low-perf .main-panel,
+body.low-perf .card,
+body.low-perf .modal,
+body.low-perf .theme-switcher,
+body.low-perf .theme-toggle{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important; }
+body.low-perf h1{ filter:none !important; }
+body.low-perf .btn:hover:not(:disabled),
+body.low-perf .tab:hover,
+body.low-perf .channel-picker:hover,
+body.low-perf .dropzone:hover,
+body.low-perf .video-drop:hover,
+body.low-perf .listen-drop:hover{ transform:none !important; }
+body.low-perf .modal-btn.apply:hover,
+body.low-perf .zip-btn:hover,
+body.low-perf .result a:hover{ transform:none !important; }
+
+/* prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .bg-blob,.particles,.falling-pin,.season-particle,.garland,.bg-grid{ display:none !important; }
+}
+
+/* Мобильные: убираем backdrop-filter и тяжёлые тени */
+@media(max-width:768px){
+  .main-panel,
+  .card,
+  .modal,
+  .theme-switcher,
+  .theme-toggle{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  .main-panel{ box-shadow:0 8px 24px rgba(0,0,0,.35) !important; }
+  .bg-blob{ display:none !important; }
+  .falling-pin{ display:none !important; }
+  .particle{ animation-duration:14s !important; }
+  h1{ filter:none !important; }
+  .dropzone svg,.video-drop svg,.listen-drop svg{ transition:none !important; }
+  .dropzone:hover,.video-drop:hover,.listen-drop:hover{ transform:none !important; }
+}
+
+/* Очень узкие экраны — без анимаций у карточек */
+@media(max-width:480px){
+  .btn:hover:not(:disabled){ transform:none !important; box-shadow:none !important; }
+  .tab:hover{ transform:none !important; }
+  .theme-btn:hover{ transform:none !important; }
+}
+
+/* Слабые ПК: отключаем переходы и тени */
+@media (max-resolution: 1.5dppx) and (max-width: 1366px){
+  .main-panel, .card, .modal{ box-shadow:none !important; }
+}
 </style>
 </head>
 <body class="theme-normal">
@@ -751,6 +831,46 @@ body.theme-newyear .garland{display:block}
 
 <script>
 /* ============================================================
+   Определение слабого устройства → low-perf режим
+============================================================ */
+(function detectLowPerf(){
+  let low = false;
+  try {
+    const nav = navigator;
+    const cores = nav.hardwareConcurrency || 4;
+    const mem = nav.deviceMemory || 4;
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || '');
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced) low = true;
+    if (isMobile) low = true;
+    if (cores <= 4) low = true;
+    if (mem <= 4) low = true;
+    if (window.innerWidth <= 768) low = true;
+  } catch (e) {}
+  if (low) document.body.classList.add('low-perf');
+})();
+
+/* ============================================================
+   Запрет случайного выделения/копирования на интерфейсе
+============================================================ */
+document.addEventListener('selectstart', (e) => {
+  const t = e.target;
+  if (t && t.closest && (t.closest('input, textarea, select, audio'))) return;
+  if (t && t.closest && (t.closest('button, .tab, .channel-picker, .dropzone, .listen-drop, .video-drop, .channel-option, .mc-btn, .remove-file-btn, .theme-btn, .theme-toggle, .ambient-toggle, .btn, .zip-btn, .card, .file-info, .video-info, .listen-file-info, .result, .result-list-item'))) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target;
+  if (t && t.closest && (t.closest('input, textarea, select, audio'))) return;
+  if (t && t.closest && (t.closest('button, .tab, .channel-picker, .dropzone, .listen-drop, .video-drop, .channel-option, .mc-btn, .remove-file-btn, .theme-btn, .theme-toggle, .ambient-toggle, .btn, .zip-btn, .card, .file-info, .video-info, .listen-file-info, .result, .result-list-item'))) {
+    e.preventDefault();
+  }
+});
+
+/* ============================================================
    Звук нажатия
 ============================================================ */
 let audioCtx = null;
@@ -762,6 +882,7 @@ function initAudioCtx() {
   return audioCtx;
 }
 function playClickSound(freq = 660, dur = 0.06, vol = 0.04) {
+  if (document.body.classList.contains('low-perf')) return;
   const ctx = initAudioCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
@@ -796,8 +917,9 @@ window.addEventListener('load', () => {
   setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 1200);
 });
 (function createParticles(){
+  if (document.body.classList.contains('low-perf')) return;
   const wrap = document.getElementById('particles');
-  const count = 18;
+  const count = 8;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
     p.className = 'particle';
@@ -814,12 +936,13 @@ window.addEventListener('load', () => {
 
 /* Гирлянда */
 (function createGarland(){
+  if (document.body.classList.contains('low-perf')) return;
   const g = document.getElementById('garland');
   const colors = ['#ef4444','#fbbf24','#22c55e','#f472b6','#38bdf8'];
-  const count = Math.floor(window.innerWidth / 28);
+  const count = Math.floor(window.innerWidth / 40);
   for (let i = 0; i < count; i++) {
     const s = document.createElement('span');
-    s.style.left = (i * 28 + 10) + 'px';
+    s.style.left = (i * 40 + 10) + 'px';
     s.style.color = colors[i % colors.length];
     s.style.background = colors[i % colors.length];
     s.style.animationDelay = (Math.random() * 1.8) + 's';
@@ -854,8 +977,9 @@ function clearSeasonParticles() {
   seasonParticles = [];
 }
 function createSeasonParticles(theme) {
+  if (document.body.classList.contains('low-perf')) return;
   clearSeasonParticles();
-  const count = theme === 'newyear' ? 42 : 28;
+  const count = theme === 'newyear' ? 20 : 14;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
     p.className = 'season-particle';
@@ -866,7 +990,7 @@ function createSeasonParticles(theme) {
     p.style.width = size + 'px';
     p.style.height = size + 'px';
     p.style.left = Math.random() * 100 + '%';
-    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDuration = (8 + Math.random() * 10) + 's';
     p.style.animationDelay = (-Math.random() * 10) + 's';
 
     if (theme === 'winter') {
@@ -903,6 +1027,7 @@ function createSeasonParticles(theme) {
 const FALLING_PIN_URL = 'https://i.pinimg.com/736x/85/80/1e/85801ed8ac1ad7984afc26462f2856ee.jpg';
 
 function spawnFallingPin() {
+  if (document.body.classList.contains('low-perf')) return;
   const el = document.createElement('div');
   el.className = 'falling-pin';
   el.style.left = (5 + Math.random() * 90) + '%';
@@ -912,6 +1037,8 @@ function spawnFallingPin() {
   const img = document.createElement('img');
   img.src = FALLING_PIN_URL;
   img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
   img.onerror = () => el.remove();
   el.appendChild(img);
 
@@ -920,9 +1047,10 @@ function spawnFallingPin() {
 }
 
 (function startFallingPins() {
-  setTimeout(spawnFallingPin, 2000);
+  if (document.body.classList.contains('low-perf')) return;
+  setTimeout(spawnFallingPin, 2500);
   function scheduleNext() {
-    const delay = 4000 + Math.random() * 5000;
+    const delay = 5000 + Math.random() * 6000;
     setTimeout(() => { spawnFallingPin(); scheduleNext(); }, delay);
   }
   scheduleNext();
@@ -1729,6 +1857,7 @@ musicVolume.addEventListener('input', () => {
 
 function spawnNotes() {
   if (musicAudio.paused) return;
+  if (document.body.classList.contains('low-perf')) return;
   const notes = ['♪','♫','♬','♩','🎵','🎶'];
   const note = document.createElement('div');
   note.className = 'music-note';
