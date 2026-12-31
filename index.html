@@ -47,14 +47,23 @@ body{
 }
 body.music-on{background:radial-gradient(circle at 30% 20%,var(--card2) 0%,var(--bg) 60%)}
 
-/* Разрешаем выделение только в полях ввода */
 input,textarea,select,audio{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 
-/* ─── Базовые кнопки и интерактив ─── */
+/* ─── Интерактив ─── */
 button,.tab,.channel-picker,.dropzone,.listen-drop,.video-drop,.channel-option,.mc-btn,.remove-file-btn,.theme-btn,.theme-toggle,.ambient-toggle,.btn,.zip-btn{
   touch-action:manipulation;
   -webkit-user-select:none; user-select:none;
   -webkit-touch-callout:none;
+}
+
+/* Скрываем инпуты визуально, но не через display:none, чтобы на мобильных работал click() */
+.hidden-file-input{
+  position:absolute;
+  width:1px; height:1px;
+  opacity:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:-1;
 }
 
 .theme-toggle{
@@ -72,7 +81,6 @@ button,.tab,.channel-picker,.dropzone,.listen-drop,.video-drop,.channel-option,.
   background:var(--card);
   border:1px solid var(--border); border-radius:14px; padding:10px; box-shadow:0 12px 40px rgba(0,0,0,.5);
   transition:.3s; opacity:0; visibility:hidden; transform:translateY(-8px) scale(.96);
-  content-visibility:auto;
 }
 .theme-switcher.open{opacity:1;visibility:visible;transform:none}
 .theme-title{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:center;font-weight:700;margin-bottom:2px}
@@ -117,7 +125,6 @@ button,.tab,.channel-picker,.dropzone,.listen-drop,.video-drop,.channel-option,.
 @keyframes preload{0%{width:0%}60%{width:75%}100%{width:100%}}
 .pre-ring{width:44px;height:44px;border-radius:50%;border:3px solid rgba(139,92,246,.25);border-top-color:var(--accent);animation:spin 1s linear infinite}
 
-/* ─── Фон: лёгкий на слабых устройствах ─── */
 .bg-wrap{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .bg-blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:float 18s ease-in-out infinite;transition:opacity 1s ease, filter 1s ease, background 1s ease}
 body.music-on .bg-blob{opacity:.65;filter:blur(70px)}
@@ -213,6 +220,7 @@ body.music-on .main-panel{border-color:var(--accent);box-shadow:0 20px 70px var(
 .dropzone,.video-drop,.listen-drop{
   border:2px dashed var(--border); border-radius:16px; padding:36px 18px; text-align:center; cursor:pointer;
   transition:.3s; background:rgba(27,27,42,.4);
+  position:relative;
 }
 .dropzone:hover,.dropzone.drag,.video-drop:hover,.video-drop.drag,.listen-drop:hover,.listen-drop.drag{
   border-color:var(--accent); background:rgba(139,92,246,.1); transform:translateY(-2px);
@@ -221,6 +229,27 @@ body.music-on .main-panel{border-color:var(--accent);box-shadow:0 20px 70px var(
 .dropzone:hover svg,.video-drop:hover svg,.listen-drop:hover svg{transform:scale(1.1) translateY(-3px)}
 .dropzone p,.video-drop p,.listen-drop p{color:var(--muted);font-size:.92rem}
 .dropzone strong,.video-drop strong,.listen-drop strong{color:var(--text)}
+
+/* Мобильная кнопка выбора файлов — видна только на телефонах */
+.mobile-pick-btn{
+  display:none;
+  margin-top:10px;
+  width:100%;
+  padding:12px 16px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;
+  font-size:.95rem;
+  font-weight:700;
+  font-family:inherit;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+}
+@media(max-width:768px), (pointer: coarse){
+  .mobile-pick-btn{ display:block; }
+}
 
 .file-info,.video-info,.listen-file-info{
   position:relative; margin-top:14px;padding:14px; background:var(--card2);border-radius:12px;
@@ -384,55 +413,21 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .result a{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:linear-gradient(135deg,var(--accent2),#3b82f6);color:#000;text-decoration:none;border-radius:10px;font-weight:800;font-size:.9rem;transition:.2s}
 .result a:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--glow)}
 
-.result-list{
-  margin-top:12px; display:grid; gap:10px;
-  min-width:0; max-width:100%; overflow:hidden;
-}
-.result-list-item{
-  padding:12px 14px;
-  background:rgba(20,20,32,.6);
-  border:1px solid var(--border);
-  border-radius:10px;
-  font-size:.84rem;
-  min-width:0; max-width:100%; overflow:hidden;
-}
-.result-list-item .rl-name{
-  font-weight:700; color:var(--accent2);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  margin-bottom:6px;
-  max-width:100%;
-}
-.result-list-item .rl-meta{
-  color:var(--muted); font-size:.78rem;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
-.result-list-item audio{
-  display:block;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  margin-top:8px;
-  border-radius:6px;
-}
+.result-list{margin-top:12px; display:grid; gap:10px; min-width:0; max-width:100%; overflow:hidden}
+.result-list-item{padding:12px 14px; background:rgba(20,20,32,.6); border:1px solid var(--border); border-radius:10px; font-size:.84rem; min-width:0; max-width:100%; overflow:hidden}
+.result-list-item .rl-name{font-weight:700; color:var(--accent2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:6px; max-width:100%}
+.result-list-item .rl-meta{color:var(--muted); font-size:.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.result-list-item audio{display:block; width:100%; max-width:100%; min-width:0; margin-top:8px; border-radius:6px}
 @media(max-width:600px){
-  .result-list-item .rl-name,
-  .result-list-item .rl-meta{ white-space:normal; word-break:break-all; }
+  .result-list-item .rl-name,.result-list-item .rl-meta{ white-space:normal; word-break:break-all; }
 }
 
-.zip-row{
-  margin-top:14px; padding-top:14px;
-  border-top:1px solid rgba(255,255,255,.08);
-}
+.zip-row{margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,.08)}
 .zip-btn{
-  display:inline-flex; align-items:center; gap:10px;
-  padding:13px 24px;
-  background:linear-gradient(135deg,#f472b6,#f59e0b);
-  color:#fff; border-radius:12px;
-  font-weight:800; font-size:.95rem;
-  text-decoration:none;
-  transition:.2s;
-  box-shadow:0 8px 24px rgba(244,114,182,.3);
-  max-width:100%;
+  display:inline-flex; align-items:center; gap:10px; padding:13px 24px;
+  background:linear-gradient(135deg,#f472b6,#f59e0b); color:#fff; border-radius:12px;
+  font-weight:800; font-size:.95rem; text-decoration:none; transition:.2s;
+  box-shadow:0 8px 24px rgba(244,114,182,.3); max-width:100%;
 }
 .zip-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(244,114,182,.45)}
 
@@ -472,9 +467,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .video-preview.show{display:block;animation:fadeIn .3s}
 .video-preview video{width:100%;display:block;max-height:240px}
 
-.video-url-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.video-url-actions .btn{margin-top:0;flex:1;min-width:140px;padding:12px;font-size:.9rem}
-
 .garland{display:none;position:fixed;top:0;left:0;right:0;height:14px;z-index:150;pointer-events:none}
 body.theme-newyear .garland{display:block}
 .garland span{position:absolute;top:0;width:12px;height:12px;border-radius:50%;box-shadow:0 0 12px currentColor;animation:blink 1.8s ease-in-out infinite}
@@ -504,7 +496,6 @@ body.low-perf .modal-btn.apply:hover,
 body.low-perf .zip-btn:hover,
 body.low-perf .result a:hover{ transform:none !important; }
 
-/* prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     animation-duration:0.001ms !important;
@@ -515,13 +506,8 @@ body.low-perf .result a:hover{ transform:none !important; }
   .bg-blob,.particles,.falling-pin,.season-particle,.garland,.bg-grid{ display:none !important; }
 }
 
-/* Мобильные: убираем backdrop-filter и тяжёлые тени */
 @media(max-width:768px){
-  .main-panel,
-  .card,
-  .modal,
-  .theme-switcher,
-  .theme-toggle{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  .main-panel,.card,.modal,.theme-switcher,.theme-toggle{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
   .main-panel{ box-shadow:0 8px 24px rgba(0,0,0,.35) !important; }
   .bg-blob{ display:none !important; }
   .falling-pin{ display:none !important; }
@@ -531,14 +517,12 @@ body.low-perf .result a:hover{ transform:none !important; }
   .dropzone:hover,.video-drop:hover,.listen-drop:hover{ transform:none !important; }
 }
 
-/* Очень узкие экраны — без анимаций у карточек */
 @media(max-width:480px){
   .btn:hover:not(:disabled){ transform:none !important; box-shadow:none !important; }
   .tab:hover{ transform:none !important; }
   .theme-btn:hover{ transform:none !important; }
 }
 
-/* Слабые ПК: отключаем переходы и тени */
 @media (max-resolution: 1.5dppx) and (max-width: 1366px){
   .main-panel, .card, .modal{ box-shadow:none !important; }
 }
@@ -609,8 +593,9 @@ body.low-perf .result a:hover{ transform:none !important; }
             </svg>
             <p><strong>Нажмите</strong> или перетащите файлы</p>
             <p class="hint">До 5 файлов • MP3, WAV, OGG, FLAC, M4A, AAC, OPUS</p>
+            <button class="mobile-pick-btn" id="mobilePickAudio" type="button">📱 Выбрать файлы с телефона</button>
           </div>
-          <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus" multiple style="display:none">
+          <input type="file" id="fileInput" class="hidden-file-input" accept="*/*" multiple>
           <div class="file-list" id="fileList"></div>
           <div class="file-count-badge" id="fileCountBadge" style="display:none">0 / 5 файлов</div>
         </div>
@@ -692,8 +677,9 @@ body.low-perf .result a:hover{ transform:none !important; }
             </svg>
             <p><strong>Нажмите</strong> или перетащите видео</p>
             <p class="hint" style="margin-top:8px;font-size:.8rem;opacity:.7">MP4, WebM, MKV, MOV, AVI, M4V</p>
+            <button class="mobile-pick-btn" id="mobilePickVideo" type="button">📱 Выбрать видео с телефона</button>
           </div>
-          <input type="file" id="videoInput" accept="video/*,.mp4,.webm,.mkv,.mov,.avi,.m4v" style="display:none">
+          <input type="file" id="videoInput" class="hidden-file-input" accept="*/*">
           <div class="video-preview" id="videoPreview"><video id="videoPlayer" controls></video></div>
           <div class="video-info" id="videoInfo"></div>
         </div>
@@ -779,8 +765,9 @@ body.low-perf .result a:hover{ transform:none !important; }
         </svg>
         <p><strong>Вставьте сюда аудиофайл</strong> или нажмите для выбора</p>
         <p class="hint" style="margin-top:8px;font-size:.8rem;opacity:.7">MP3, WAV, OGG, FLAC, M4A, AAC</p>
+        <button class="mobile-pick-btn" id="mobilePickListen" type="button">📱 Выбрать аудио с телефона</button>
       </div>
-      <input type="file" id="listenFileInput" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac" style="display:none">
+      <input type="file" id="listenFileInput" class="hidden-file-input" accept="*/*">
 
       <div class="listen-file-info" id="listenFileInfo"></div>
 
@@ -1342,9 +1329,30 @@ tabs.forEach(tab => {
 });
 
 /* ============================================================
-   Загрузка нескольких аудиофайлов (до 5)
+   Загрузка аудио: ПК (drag&drop) + мобильные (тап и кнопка)
 ============================================================ */
-dropzone.addEventListener('click', () => fileInput.click());
+function openFilePicker(inputEl) {
+  if (!inputEl) return;
+  try {
+    inputEl.click();
+  } catch (e) {
+    inputEl.focus();
+  }
+}
+
+/* Тап по зоне на телефоне / клик на ПК */
+dropzone.addEventListener('click', (e) => {
+  if (e.target.closest('#mobilePickAudio')) return;
+  openFilePicker(fileInput);
+});
+
+/* Явная мобильная кнопка */
+document.getElementById('mobilePickAudio').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openFilePicker(fileInput);
+});
+
+/* Drag & drop (только ПК) */
 dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
 dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
 dropzone.addEventListener('drop', e => {
@@ -1353,6 +1361,7 @@ dropzone.addEventListener('drop', e => {
     addFiles(Array.from(e.dataTransfer.files));
   }
 });
+
 fileInput.addEventListener('change', e => {
   if (e.target.files && e.target.files.length) {
     addFiles(Array.from(e.target.files));
@@ -1370,7 +1379,12 @@ function addFiles(fileArr) {
   for (const file of fileArr) {
     if (currentFiles.length >= MAX_AUDIO_FILES) { rejected++; continue; }
     if (!file || file.size === 0) { rejected++; continue; }
-    if (!file.type.startsWith('audio/') && !AUDIO_EXT_RE.test(file.name)) { rejected++; continue; }
+    const isAudio = file.type.startsWith('audio/') || AUDIO_EXT_RE.test(file.name);
+    if (!isAudio) {
+      // на мобильных файл может прийти с пустым type — проверяем расширение
+      rejected++;
+      continue;
+    }
     currentFiles.push(file);
     added++;
   }
@@ -1380,7 +1394,7 @@ function addFiles(fileArr) {
     setStatus(statusEl, '');
   }
   if (rejected > 0) {
-    setStatus(statusEl, `Можно добавить не более ${MAX_AUDIO_FILES} аудиофайлов. Лишние пропущены.`, 'error');
+    setStatus(statusEl, `Можно добавить не более ${MAX_AUDIO_FILES} аудиофайлов. Неподходящие файлы пропущены.`, 'error');
   }
 }
 
@@ -1432,10 +1446,17 @@ function renderFileList() {
 }
 
 /* ============================================================
-   Видео
+   Видео — с мобильной поддержкой
 ============================================================ */
 let videoObjectUrl = null;
-videoDrop.addEventListener('click', () => videoInput.click());
+videoDrop.addEventListener('click', (e) => {
+  if (e.target.closest('#mobilePickVideo')) return;
+  openFilePicker(videoInput);
+});
+document.getElementById('mobilePickVideo').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openFilePicker(videoInput);
+});
 videoDrop.addEventListener('dragover', e => { e.preventDefault(); videoDrop.classList.add('drag'); });
 videoDrop.addEventListener('dragleave', () => videoDrop.classList.remove('drag'));
 videoDrop.addEventListener('drop', e => {
@@ -1448,7 +1469,8 @@ videoInput.addEventListener('change', e => {
 
 function handleVideoFile(file) {
   if (!file) return;
-  if (!file.type.startsWith('video/') && !VIDEO_EXT_RE.test(file.name)) {
+  const isVideo = file.type.startsWith('video/') || VIDEO_EXT_RE.test(file.name);
+  if (!isVideo) {
     setStatus(videoStatus, 'Пожалуйста, выберите видеофайл', 'error'); return;
   }
   if (file.size === 0) { setStatus(videoStatus, 'Файл пустой', 'error'); return; }
@@ -1600,7 +1622,6 @@ convertBtn.addEventListener('click', async () => {
     if (total === 1) {
       const r = results[0];
       const url = URL.createObjectURL(r.blob);
-      const sizeMB = (r.blob.size / 1048576).toFixed(2);
 
       resultMeta.innerHTML = `<strong>Готово:</strong> ${escapeHtml(r.name)}<br>Размер: ${formatSize(r.blob.size)} • Каналы: ${chLabel} • Частота: ${sampleRate} Hz`;
       resultBody.innerHTML = `
@@ -1724,7 +1745,7 @@ function getMime(fmt) {
 }
 
 /* ============================================================
-   Вкладка «Послушать»
+   Вкладка «Послушать» — с мобильной поддержкой
 ============================================================ */
 const musicAudio = document.getElementById('musicAudio');
 const playPauseBtn = document.getElementById('playPauseBtn');
@@ -1747,7 +1768,14 @@ function setMusicOn(on) {
   musicBadge.classList.toggle('on', on);
 }
 
-listenDrop.addEventListener('click', () => listenFileInput.click());
+listenDrop.addEventListener('click', (e) => {
+  if (e.target.closest('#mobilePickListen')) return;
+  openFilePicker(listenFileInput);
+});
+document.getElementById('mobilePickListen').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openFilePicker(listenFileInput);
+});
 listenDrop.addEventListener('dragover', e => { e.preventDefault(); listenDrop.classList.add('drag'); });
 listenDrop.addEventListener('dragleave', () => listenDrop.classList.remove('drag'));
 listenDrop.addEventListener('drop', e => {
@@ -1760,7 +1788,8 @@ listenFileInput.addEventListener('change', e => {
 
 function handleListenFile(file) {
   if (!file) return;
-  if (!file.type.startsWith('audio/') && !AUDIO_EXT_RE.test(file.name)) {
+  const isAudio = file.type.startsWith('audio/') || AUDIO_EXT_RE.test(file.name);
+  if (!isAudio) {
     setStatus(statusEl, 'Пожалуйста, выберите аудиофайл', 'error'); return;
   }
   if (file.size === 0) { setStatus(statusEl, 'Файл пустой', 'error'); return; }
